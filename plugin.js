@@ -26,7 +26,7 @@ dt{color:var(--fs-muted)}dd{margin:0;font-variant-numeric:tabular-nums}dd.b{font
 p{margin:8px 0 0;font-size:.78rem;color:var(--fs-muted)}a{color:var(--fs-link)}p.stale::after{content:" (starší údaj)"}
 button.close{position:absolute;top:6px;right:6px;width:30px;height:30px;padding:0;border:0;border-radius:5px;background:transparent;color:var(--fs-muted);font-size:1.14rem;line-height:1;cursor:pointer}
 button.close:hover{color:var(--fs-ink);background:#ffffff14}button:focus-visible,a:focus-visible{outline:2px solid var(--fs-link);outline-offset:2px}
-.credit{display:inline-block;margin-top:6px;padding:3px 9px;font-size:.78rem}`;
+`;
 // Okno v liště: barvy okna mapy (--live-*), řádky oddělené čarou, cena vpravo; žádné barevné pruhy (shared/rules.md)
 const LIST_CSS = `${THEME}:host{display:block}
 .seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;margin:0 0 10px}
@@ -92,14 +92,7 @@ export default {
 
     // ceny paliv: server je páruje s pumpami a obnovuje jednou za 6 h; bez klíče přijde prázdný seznam
     if ((api.settings.prices ?? true) && stations.some((s) => s.kind === 'fuel')) {
-      let credit = null;                                   // trvalý odkaz na zdroj cen, dokud jsou na mapě nějaké ceny
-      const creditBox = api.ui.corner((root) => { credit = root; });
-      creditBox.hidden = true;
-      onPrices.push(() => {
-        const any = visible && stations.some((s) => freshPrices(s).length);
-        creditBox.hidden = !any;
-        credit.innerHTML = any ? `<style>${CARD_CSS(view)}</style><div class="box credit">${priceLink()}</div>` : '';
-      });
+      // odkaz „Ceny: mbenzin.cz“ je u cen v kartě a v okně Pumpy; samostatný box v rohu mapy nepatří (rušil by)
       try {
         api.sources.subscribe(PRICES, (value) => {
           const data = value?.data || {};

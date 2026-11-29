@@ -1,6 +1,6 @@
 {
   "name": "@raccoonapps/3dmap-plugin-fuel-stations",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Benzinky a nabíječky pro 3D mapu (raccoonapps/3dmap): pumpy z OpenStreetMap, ceny paliv z mBenzin.cz",
   "private": true,
   "type": "module",
