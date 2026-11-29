@@ -1,0 +1,34 @@
+{
+  "_info": "Veřejné ceníky nabíjení podle provozovatele, převzato z izomapy Rakovník (assets/ceny_nabijeni.json). match = regulární výraz na provozovatele, značku a název nabíječky z OSM. bands: max_kw (null = bez horní hranice), price = bez registrace (Kč/kWh), night = noční cena bez registrace, reg / reg_night = s registrací zdarma. Ceníky se mění: před zveřejněním a jednou za čas ověř u zdroje a uprav verified.",
+  "operators": [
+    {
+      "match": "E\\.ON",
+      "name": "E.ON Drive",
+      "bands": [
+        { "max_kw": 100, "price": 10.5, "night": 8.5, "reg": 9.5, "reg_night": 8.0 },
+        { "max_kw": 200, "price": 14.5, "night": 11.0, "reg": 13.0, "reg_night": 10.0 },
+        { "max_kw": null, "price": 20.0, "night": 14.0, "reg": 16.9, "reg_night": 12.0 }
+      ],
+      "night": "20:00–8:00",
+      "fee": "2 Kč/min po volných minutách (AC 480 min, DC do 100 kW 120 min, do 200 kW 60 min, nad 200 kW 30 min)",
+      "valid_from": "2026-06-18",
+      "source": "eon-drive.cz, ceník dobíjení",
+      "url": "https://www.eon-drive.cz/pro-ridice/#pricelist",
+      "verified": "2026-11-23"
+    },
+    {
+      "match": "ČEZ|futurego",
+      "name": "futurego (ČEZ)",
+      "bands": [
+        { "max_kw": 49, "price": 11.9, "reg": 9.9 },
+        { "max_kw": 149, "price": 16.9, "reg": 12.9 },
+        { "max_kw": null, "price": 22.9, "reg": 15.9 }
+      ],
+      "fee": "2 Kč/min za obsazení: od 481. min (do 49 kW), od 91. min (do 149 kW), od 46. min (nad 150 kW) a od 11. min po dobití",
+      "valid_from": "2026-11-03",
+      "source": "futurego.cz, ceník (s DPH)",
+      "url": "https://futurego.cz/en/public-charging/pricelist",
+      "verified": "2026-11-17"
+    }
+  ]
+}

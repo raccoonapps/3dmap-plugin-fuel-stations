@@ -1,0 +1,13 @@
+{
+  "kind": "source",
+  "id": "osm.fuel-stations",
+  "version": "1.0.0",
+  "contract": "^0.2",
+  "title": "Čerpací stanice a nabíječky (OpenStreetMap)",
+  "mode": "build",
+  "entry": { "build": "snapshot.py" },
+  "refresh": { "on": "manual" },
+  "provides": "fuel-stations",
+  "coverage": "oblasti balíčků měst",
+  "license": { "attribution": "Čerpací stanice a nabíječky © přispěvatelé OpenStreetMap", "url": "https://www.openstreetmap.org/copyright", "spdx": "ODbL-1.0" }
+}

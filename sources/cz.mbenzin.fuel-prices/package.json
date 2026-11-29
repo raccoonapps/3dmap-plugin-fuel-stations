@@ -1,0 +1,15 @@
+{
+  "kind": "source",
+  "id": "cz.mbenzin.fuel-prices",
+  "version": "1.0.0",
+  "contract": "^0.2",
+  "title": "Ceny paliv (mBenzin.cz)",
+  "mode": "runtime",
+  "entry": { "runtime": "fetch.mjs" },
+  "refresh": { "every_s": 21600 },
+  "provides": "fuel-prices",
+  "depends": [{ "id": "osm.fuel-stations", "version": "^1.0" }],
+  "secrets": ["MBENZIN_KLIC"],
+  "coverage": "cz",
+  "license": { "attribution": "Ceny: mbenzin.cz", "url": "https://www.mbenzin.cz" }
+}
