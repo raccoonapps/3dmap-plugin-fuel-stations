@@ -14,7 +14,7 @@ Komunikuj česky. Společná pravidla rep raccoonapps: [.agents/shared-rules.md]
   název. Klik na ikonu ukáže kartu.
 - **Ceny paliv:** runtime zdroj `sources/cz.mbenzin.fuel-prices` (osobní klíč `MBENZIN_KLIC` jen na serveru,
   obnova jednou za 6 h za všechny). Ceny starší než 7 dní se nezobrazí, po 2 dnech zešednou. Podmínka mBenzinu:
-  u cen viditelně „Ceny: mbenzin.cz“ jako odkaz (karta, seznam, rohový odkaz, dokud jsou na mapě ceny). Bez klíče
+  u cen viditelně „Ceny: mbenzin.cz“ jako odkaz (karta a okno Pumpy; samostatný box v rohu mapy ne). Bez klíče
   plugin funguje dál, jen bez cen.
 - **Ceny nabíjení:** `charging-prices.json`, veřejné ceníky provozovatelů (E.ON Drive, futurego) podle výkonu
   konektorů. Ceníky se mění: jednou za čas je ověř u zdroje a uprav `verified`.
