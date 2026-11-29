@@ -1,6 +1,6 @@
 {
   "name": "@raccoonapps/3dmap-plugin-fuel-stations",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Benzinky a nabíječky pro 3D mapu (raccoonapps/3dmap): pumpy z OpenStreetMap, ceny paliv z mBenzin.cz",
   "private": true,
   "type": "module",
@@ -17,15 +17,41 @@
     "id": "fuel-stations",
     "contract": "^0.2",
     "title": "Benzinky a nabíječky",
-    "views": ["3d", "2d"],
-    "entry": { "browser": "plugin.js" },
-    "hooks": ["world.model", "ui.panel", "ui.corner", "ui.menu", "ui.toast", "event.click", "event.tile", "iso.layer", "source.runtime"],
-    "permissions": ["scene3d"],
-    "sources": [
-      { "id": "osm.fuel-stations", "version": "^1.0" },
-      { "id": "cz.mbenzin.fuel-prices", "version": "^1.0" }
+    "views": [
+      "3d",
+      "2d"
     ],
-    "defaults": { "showBikes": false, "prices": true },
+    "entry": {
+      "browser": "plugin.js"
+    },
+    "hooks": [
+      "world.model",
+      "ui.panel",
+      "ui.corner",
+      "ui.menu",
+      "ui.toast",
+      "event.click",
+      "event.tile",
+      "iso.layer",
+      "source.runtime"
+    ],
+    "permissions": [
+      "scene3d"
+    ],
+    "sources": [
+      {
+        "id": "osm.fuel-stations",
+        "version": "^1.0"
+      },
+      {
+        "id": "cz.mbenzin.fuel-prices",
+        "version": "^1.0"
+      }
+    ],
+    "defaults": {
+      "showBikes": false,
+      "prices": true
+    },
     "license": {
       "attribution": "Plugin Benzinky a nabíječky, raccoonapps/3dmap-plugin-fuel-stations (podle izomapy Rakovník)",
       "url": "https://github.com/raccoonapps/3dmap-plugin-fuel-stations",

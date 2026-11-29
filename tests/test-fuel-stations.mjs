@@ -58,3 +58,24 @@ test('nejbližší stanice ke kliknutí', () => {
   assert.equal(nearest(list, 22, 0)?.id, 'b');
   assert.equal(nearest(list, 100, 100), null);
 });
+
+test('název a místo do seznamu: bez města, bez s.r.o., čtvrť bez opakovaného města', async () => {
+  const { title: t, place: p } = await import('../stations.js');
+  assert.equal(t({ kind: 'fuel', name: 'Benzina, Ústí nad Labem, Předlice', brand: 'Benzina', area: 'Ústí nad Labem' }), 'Benzina');
+  assert.equal(t({ kind: 'fuel', name: 'Zaris, Ústí nad Labem', area: 'Ústí nad Labem' }), 'Zaris');
+  assert.equal(t({ kind: 'fuel', name: 'Stavební podnik, spol. s r.o.' }), 'Stavební podnik');
+  assert.equal(t({ kind: 'fuel', name: 'Prim Ústí nad Labem', area: 'Ústí nad Labem' }), 'Prim');
+  assert.equal(t({ kind: 'fuel', price: { name: 'Orlen Ústí n. L.' } }), 'Orlen Ústí n. L.');
+  assert.equal(t({ kind: 'fuel' }), 'Čerpací stanice');
+  assert.equal(p({ area: 'Ústí nad Labem', locality: 'Ústí nad Labem-u západního nádraží' }), 'u západního nádraží');
+  assert.equal(p({ area: 'Rakovník', locality: 'Rakovník II', street: 'V Lubnici' }), 'Rakovník II, V Lubnici');
+});
+
+test('skupiny podle města, uvnitř od nejlevnější, bez ceny na konci', async () => {
+  const { groups, priceOf } = await import('../stations.js');
+  const day = new Date();
+  const date = `${day.getFullYear()}-${String(day.getMonth() + 1).padStart(2, '0')}-${String(day.getDate()).padStart(2, '0')}`;
+  const pump = (id, area, price) => ({ id, kind: 'fuel', brand: id, area, price: price ? { prices: { 95: price }, date } : null });
+  const result = groups([pump('B', 'Ústí', 39), pump('A', 'Ústí', null), pump('C', 'Ústí', 36), pump('D', 'Rakovník', 38)], (s) => priceOf(s, '95'));
+  assert.deepEqual(result.map(([area, items]) => [area, items.map((s) => s.id)]), [['Rakovník', ['D']], ['Ústí', ['C', 'B', 'A']]]);
+});
