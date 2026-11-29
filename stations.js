@@ -8,7 +8,60 @@ const BRAND_COLOR = [[/orlen|benzina/i, '#c8102e'], [/euro ?oil|robin/i, '#0a7a3
 export const EV_COLOR = '#2c9a4b', FUEL_COLOR = '#1f6f8b';
 const DAYS = [['Mo', 'po'], ['Tu', 'út'], ['We', 'st'], ['Th', 'čt'], ['Fr', 'pá'], ['Sa', 'so'], ['Su', 'ne'], ['PH', 'svátky'], ['off', 'zavřeno']];
 
-export const title = (s) => s.name || s.brand || s.operator || (s.kind === 'fuel' ? 'Čerpací stanice' : s.kind === 'bike' ? 'Nabíjení elektrokol' : 'Nabíječka elektromobilů');
+const LEGAL = /,?\s*(spol\.\s*s\s*r\.\s*o\.?|s\.\s*r\.\s*o\.?|a\.\s*s\.)/gi;
+const tidy = (text, area = '') => {
+  let out = String(text || '').split(',')[0].replace(LEGAL, '');
+  if (area) out = out.replace(area, '');
+  return out.replace(/\s{2,}/g, ' ').replace(/[\s,–-]+$/, '').trim();
+};
+
+/** Název do seznamu a karty: značka, jinak název bez města a „s.r.o.“, jinak provozovatel nebo název z mBenzinu. */
+export function title(s) {
+  const fallback = s.kind === 'fuel' ? 'Čerpací stanice' : s.kind === 'bike' ? 'Nabíjení elektrokol' : 'Nabíječka';
+  return tidy(s.brand, s.area) || tidy(s.name, s.area) || tidy(s.operator, s.area) || tidy(s.price?.name, s.area) || fallback;
+}
+
+/** Čtvrť nebo obec bez opakovaného názvu města („Ústí nad Labem-u západního nádraží“ → „u západního nádraží“). */
+export function place(s) {
+  const area = s.area || '';
+  const local = String(s.locality || '').replace(new RegExp(`^${area.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*[-–]\\s*`), '');
+  return [local !== area ? local : '', s.street].filter(Boolean).join(', ');
+}
+
+/** Největší výkon nabíječky v kW, nebo null. */
+export function maxPower(s) {
+  const values = (s.connectors || []).map((c) => kilowatts(c[2])).filter((v) => v !== null);
+  return values.length ? Math.max(...values) : null;
+}
+
+/** Nejnižší cena nabíjení (Kč/kWh bez registrace) podle ceníku provozovatele; 0 = zdarma; null = neznámá. */
+export function chargeFrom(s, operators) {
+  if (s.fee === 0) return 0;
+  const t = tariff(s, operators);
+  return t ? Math.min(...t.bands.map((b) => b.price)) : null;
+}
+
+/** Cena paliva `fuel` z posledního týdne, nebo null. */
+export function priceOf(s, fuel, now = new Date()) {
+  return (freshPrices(s, now).find(([k]) => k === fuel) || [])[1] ?? null;
+}
+
+/** Skupiny podle města oblasti, uvnitř od nejlevnějšího paliva `fuel` (bez ceny na konec, podle názvu). */
+export function groups(stations, value) {
+  const byArea = new Map();
+  for (const s of stations) {
+    const key = s.area || '';
+    if (!byArea.has(key)) byArea.set(key, []);
+    byArea.get(key).push(s);
+  }
+  const order = (a, b) => {
+    const pa = value(a), pb = value(b);
+    if (pa !== null && pb !== null && pa !== pb) return pa - pb;
+    if ((pa === null) !== (pb === null)) return pa === null ? 1 : -1;
+    return title(a).localeCompare(title(b), 'cs') || place(a).localeCompare(place(b), 'cs');
+  };
+  return [...byArea].sort(([a], [b]) => a.localeCompare(b, 'cs')).map(([area, items]) => [area, items.sort(order)]);
+}
 export const brandColor = (s) => (s.kind !== 'fuel' ? EV_COLOR : (BRAND_COLOR.find(([re]) => re.test(`${s.brand || ''} ${s.name || ''}`)) || [0, FUEL_COLOR])[1]);
 export const decimal = (v) => v.toFixed(2).replace('.', ',');
 

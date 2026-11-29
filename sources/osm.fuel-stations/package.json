@@ -1,7 +1,7 @@
 {
   "kind": "source",
   "id": "osm.fuel-stations",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "contract": "^0.2",
   "title": "Čerpací stanice a nabíječky (OpenStreetMap)",
   "mode": "build",

@@ -7,6 +7,7 @@ nový až `python -m pipeline.packages publish --refresh-sources`. Bez sítě st
 Postup převzatý z izomapy Rakovník (nastroje/pumpy.py).
 """
 import json
+import math
 import re
 import time
 import urllib.error
@@ -75,11 +76,27 @@ def parse(element):
     return station
 
 
+PLACES = {'suburb': 1.0, 'quarter': 1.0, 'neighbourhood': 1.0, 'village': 1.0, 'hamlet': 1.0, 'town': 1.6, 'city': 2.5}
+PLACE_MAX_M = 3000
+
+
 def query(bboxes):
-    """Overpass dotaz na všechny obdélníky (jih, západ, sever, východ)."""
-    parts = ''.join(f'nwr["amenity"="{amenity}"]({s:.5f},{w:.5f},{n:.5f},{e:.5f});'
-                    for s, w, n, e in bboxes for amenity in ('fuel', 'charging_station'))
+    """Overpass dotaz na všechny obdélníky (jih, západ, sever, východ): stanice a pojmenovaná místa (čtvrť, obec)."""
+    box = lambda s, w, n, e: f'({s:.5f},{w:.5f},{n:.5f},{e:.5f})'
+    places = '|'.join(PLACES)
+    parts = ''.join(f'nwr["amenity"="{amenity}"]{box(*b)};' for b in bboxes for amenity in ('fuel', 'charging_station'))
+    parts += ''.join(f'node["place"~"^({places})$"]["name"]{box(*b)};' for b in bboxes)
     return f'[out:json][timeout:90];({parts});out tags center;'
+
+
+def locality(lon, lat, places):
+    """Název nejbližší čtvrti nebo obce (do 3 km; město a městys mají menší váhu, ať vyhraje čtvrť)."""
+    best, score = '', PLACE_MAX_M
+    for name, kind, plon, plat in places:
+        metres = math.hypot((lon - plon) * math.cos(math.radians(lat)), lat - plat) * 111320
+        if metres <= PLACE_MAX_M and metres * PLACES[kind] < score:
+            best, score = name, metres * PLACES[kind]
+    return best
 
 
 def download(text, attempts=3):
@@ -96,10 +113,19 @@ def download(text, attempts=3):
 
 
 def map_area():
-    """Obdélníky oblastí balíčků měst a test, jestli bod (lon, lat) leží ve čtverci pokrytí mapy."""
+    """Obdélníky oblastí balíčků měst, test, jestli bod (lon, lat) leží ve čtverci pokrytí mapy, a město oblasti v bodě."""
     from pipeline.core import city as city_config, geo
     from pipeline.live3d.coverage import coverage_chunks
+    from pipeline import packages
     city = city_config.read()
+    owners = city_config.sources()
+    titles = {}
+    for region in city.get('live_3d', {}).get('regions', []):
+        owner = owners.get(('regions', region['id']))
+        package = packages.get(owner, 'city') if owner else None
+        title = package.header.get('title', '') if package else ''
+        for tile in region.get('tiles', []):
+            titles[tuple(tile)] = title
     chunks = set(coverage_chunks(city, allow_empty=True))
     regions = [[tuple(t) for t in region.get('tiles', [])] for region in city.get('live_3d', {}).get('regions', [])]
     bboxes = []
@@ -110,17 +136,29 @@ def map_area():
 
     def inside(lon, lat):
         return geo.chunk_of(*geo.to_local(lon, lat)) in chunks
-    return bboxes, inside
+
+    def area_of(lon, lat):
+        return titles.get(geo.chunk_of(*geo.to_local(lon, lat)), '')
+    return bboxes, inside, area_of
 
 
 def snapshot(context, fetch=download, area=map_area):
-    bboxes, inside = area()
+    bboxes, inside, area_of = (*area(), None)[:3]
     if not bboxes:
         return {'stations': []}
-    stations = {}
+    stations, places = {}, []
     for element in fetch(query(bboxes))['elements']:
+        tags = element.get('tags', {})
+        if tags.get('place') in PLACES and tags.get('name') and 'lat' in element:
+            places.append((tags['name'], tags['place'], element['lon'], element['lat']))
+            continue
         station = parse(element)
         if station and inside(station['lon'], station['lat']):
             stations[station['id']] = station
+    for station in stations.values():         # kde stanice je: město oblasti (balíček) a čtvrť nebo obec z OSM
+        if area_of and (title := area_of(station['lon'], station['lat'])):
+            station['area'] = title
+        if place := locality(station['lon'], station['lat'], places):
+            station['locality'] = place
     order = {'fuel': 0, 'ev': 1, 'bike': 2}
     return {'stations': sorted(stations.values(), key=lambda s: (order[s['kind']], s['id']))}

@@ -8,7 +8,8 @@ Komunikuj česky. Společná pravidla rep raccoonapps: [.agents/shared-rules.md]
 
 - **Živé 3D:** u pumpy cenový totem v barvě značky (paliva, s cenou z mBenzinu červené číslice), u nabíječky
   1–3 stojany. Klik do terénu u stanice ukáže kartu v rohu (ceny, paliva, služby, konektory, otevírací doba, adresa,
-  ceník nabíjení). Okno „Benzinky a nabíječky“ v liště: seznam stanic s cenami a přepínač zobrazení.
+  ceník nabíjení). Okno „Pumpy“ v liště: přepínač Pumpy/Nabíječky, volba paliva (95, Nafta, LPG), skupiny podle města, uvnitř od
+  nejlevnější (cena vpravo, čtvrť a stáří ceny pod názvem), přepínač zobrazení na mapě.
 - **Izomapa (2D):** ikony nad mapou (pumpa, blesk); od přiblížení 0,22 cena Naturalu 95 (jinak nafty), od 0,55
   název. Klik na ikonu ukáže kartu.
 - **Ceny paliv:** runtime zdroj `sources/cz.mbenzin.fuel-prices` (osobní klíč `MBENZIN_KLIC` jen na serveru,

@@ -50,6 +50,18 @@ class Snapshot(unittest.TestCase):
         self.assertEqual([s['id'] for s in data['stations']], ['node/8', 'node/9'])
         self.assertIn('nwr["amenity"="fuel"](49.90000,13.90000,50.10000,14.10000);', queries[0])
 
+    def test_station_gets_city_area_and_nearest_suburb(self):
+        elements = [
+            {'type': 'node', 'id': 1, 'lat': 50.0, 'lon': 14.0, 'tags': {'amenity': 'fuel', 'brand': 'Shell'}},
+            {'type': 'node', 'id': 2, 'lat': 50.0009, 'lon': 14.0, 'tags': {'place': 'city', 'name': 'Město'}},        # 100 m, ale město
+            {'type': 'node', 'id': 3, 'lat': 50.002, 'lon': 14.0, 'tags': {'place': 'suburb', 'name': 'Předměstí'}},    # 220 m, čtvrť vyhraje
+            {'type': 'node', 'id': 4, 'lat': 50.2, 'lon': 14.0, 'tags': {'place': 'village', 'name': 'Daleko'}},
+        ]
+        data = snapshot.snapshot({}, fetch=lambda text: {'elements': elements},
+                                 area=lambda: ([(49.9, 13.9, 50.1, 14.1)], lambda lon, lat: True, lambda lon, lat: 'Ústí nad Labem'))
+        self.assertEqual(data['stations'], [{'id': 'node/1', 'lat': 50.0, 'lon': 14.0, 'brand': 'Shell', 'kind': 'fuel', 'fuels': [],
+                                             'area': 'Ústí nad Labem', 'locality': 'Předměstí'}])
+
     def test_no_area_no_download(self):
         self.assertEqual(snapshot.snapshot({}, fetch=lambda text: self.fail('stahuje'), area=lambda: ([], None)), {'stations': []})
 

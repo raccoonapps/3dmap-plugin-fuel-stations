@@ -5,7 +5,7 @@ z OpenStreetMap přes Overpass, jen ve čtvercích pokrytí mapy (oblasti balí�
 Rakovník (`nastroje/pumpy.py`).
 
 Výstup `{"stations": [...]}`, stanice: `id` (`node/123`), `lat`, `lon`, `kind` (`fuel`, `ev`, `bike`), volitelně `brand`,
-`operator`, `name`, `hours` (OSM `opening_hours`), `website`, `street`, `housenumber`, `evcs`, `customers`;
+`operator`, `name`, `area` (město oblasti z balíčku), `locality` (nejbližší čtvrť nebo obec z OSM do 3 km), `hours` (OSM `opening_hours`), `website`, `street`, `housenumber`, `evcs`, `customers`;
 pumpa `fuels` (`95`, `98`, `100`, `diesel`, `lpg`, `cng`, `lng`, `adblue`, `propane`), `shop`, `carWash`, `air`;
 nabíječka `connectors` (`[druh, počet, výkon]`), `capacity`, `fee` (0 zdarma, 1 placené), `auth`.
 
