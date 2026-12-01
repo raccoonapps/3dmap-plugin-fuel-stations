@@ -90,6 +90,17 @@ export default {
     }
     try { operators = (await (await fetch(api.asset('charging-prices.json'))).json()).operators || []; } catch { operators = []; }
 
+    // Přehled mapy na M (háček map.places v jádře): benzinky a nabíječky jako vlastní kategorie se seznamem a značkami.
+    // Izomapa (2D) a starší jádro háček nemají, tam se nic nepřidá.
+    if (api.map?.places) {
+      // Značka a místo („Shell · Žatecká“), ať jdou pumpy stejné značky v seznamu rozlišit.
+      const label = (s) => [title(s), place(s) || s.area].filter(Boolean).join(' · ');
+      const items = (test) => stations.filter(test).map((s) => ({ name: label(s), x: s.x, north: s.north }));
+      const fuel = items((s) => s.kind === 'fuel'), charging = items((s) => s.kind !== 'fuel');
+      if (fuel.length) api.map.places({ id: 'fuel', label: 'Benzinky', color: '#ff8a3d', items: fuel });
+      if (charging.length) api.map.places({ id: 'charging', label: 'Nabíječky', color: '#3ddc97', shown: false, items: charging });
+    }
+
     // ceny paliv: server je páruje s pumpami a obnovuje jednou za 6 h; bez klíče přijde prázdný seznam
     if ((api.settings.prices ?? true) && stations.some((s) => s.kind === 'fuel')) {
       // odkaz „Ceny: mbenzin.cz“ je u cen v kartě a v okně Pumpy; samostatný box v rohu mapy nepatří (rušil by)
